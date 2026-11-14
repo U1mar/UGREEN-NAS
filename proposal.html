@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudioFlow AI — Project Proposal</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1a1a2e;
+  --muted: #5a5a7a;
+  --accent: #2563eb;
+  --border: #e2e2eb;
+  --heading: #0f172a;
+}
+@media print {
+  body { margin: 0; padding: 20mm; }
+  .no-print { display: none !important; }
+  a { text-decoration: none; color: inherit; }
+  h1, h2, h3 { page-break-after: avoid; }
+  table { page-break-inside: avoid; }
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.65;
+  color: var(--fg);
+  background: var(--bg);
+  margin: 0;
+  padding: 0;
+}
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 48px 24px 80px;
+}
+header {
+  border-bottom: 2px solid var(--accent);
+  padding-bottom: 20px;
+  margin-bottom: 32px;
+}
+h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--heading);
+  margin: 0 0 8px;
+  line-height: 1.25;
+}
+.subtitle {
+  color: var(--muted);
+  font-size: 15px;
+  margin: 0 0 4px;
+}
+.meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+section {
+  margin-bottom: 28px;
+}
+h2 {
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--heading);
+  margin: 0 0 10px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+p { margin: 0 0 10px; }
+ul { margin: 0 0 10px; padding-left: 20px; }
+li { margin-bottom: 4px; }
+code {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background: #f3f3fa;
+  color: var(--fg);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 0.95em;
+}
+th, td {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: left;
+}
+th { background: #f3f3fa; font-weight: 600; color: var(--heading); }
+tr:nth-child(even) td { background: #fafafa; }
+hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+.word-count {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: right;
+  margin-top: 16px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>StudioFlow AI — Creator Handoff Assistant</h1>
+<p class="subtitle">Project Proposal — UGREEN AI NAS Hackathon 2026 Round 1</p>
+<p class="meta">Date: November 14, 2026</p>
+</header>
+
+<section>
+<h2>1. What does your Skill do?</h2>
+<p>StudioFlow AI produces an evidence-backed handoff readiness report for creative projects on UGREEN AI NAS, classifying every delivery requirement as Found, Needs review, Conflict, or Not found in searched locations, with an optional proposed folder layout.</p>
+</section>
+
+<section>
+<h2>2. Target user and problem</h2>
+<p>Video editors, design studios, marketing agencies, and freelancers who deliver multi-asset client packages (exports, thumbnails, logos, captions, source files) stored on a UGREEN AI NAS. Today they manually hunt folders, cross-reference briefs against files, and risk missing items or sending wrong versions — no repeatable, evidence-linked process exists.</p>
+</section>
+
+<section>
+<h2>3. What is your solution?</h2>
+<p>A guided workflow that discovers the authorized project folder, extracts atomic requirements from briefs/checklists, delegates conservative requirement-to-file matching to the file-agent using a four-tier evidence hierarchy, surfaces cross-document conflicts, and emits a cited readiness report with deterministic verdict logic (HANDOFF BLOCKED / INCOMPLETE / NEEDS USER DECISION / READY FOR APPROVAL). Optionally proposes a handoff layout and checklist for manual organization.</p>
+</section>
+
+<section>
+<h2>4. Main user flow</h2>
+<p>User names project + authorizes scope → Skill discovers files → extracts requirements → matches each to candidates (delegated) → verifies critical dependencies → assembles report → user reviews → optionally receives proposed layout/checklist → user applies organization manually or via platform tools.</p>
+</section>
+
+<section>
+<h2>5. Difference from existing tools</h2>
+<p>Common AI solutions hallucinate file existence or auto-pick versions. StudioFlow never infers presence from absence, never auto-resolves conflicts, never claims media quality verification, and never performs writes without explicit approval. All evidence is cited to path:line; "not found in searched locations" never implies global absence.</p>
+</section>
+
+<section>
+<h2>6. UGREEN AI NAS features used</h2>
+<table>
+<thead><tr><th>Capability</th><th>Agent</th><th>Step</th><th>Actions</th></tr></thead>
+<tbody>
+<tr><td><code>ug-filesystem</code></td><td>file-agent</td><td>2, 4, 4b</td><td><code>find</code>, <code>ls</code>, <code>stat</code>, <code>sha256sum</code></td></tr>
+<tr><td><code>ug-document</code></td><td>document-agent</td><td>3</td><td><code>qa</code>, <code>extract</code>, <code>reconcile</code></td></tr>
+<tr><td><code>ug-knowledge</code></td><td>knowledge-agent</td><td>5</td><td><code>collect-evidence</code>, <code>save-text</code></td></tr>
+</tbody>
+</table>
+<p>All processing on-NAS; no external APIs.</p>
+</section>
+
+<section>
+<h2>7. Technical approach</h2>
+<p>Three expert agents orchestrated by a parent workflow: file-agent (discovery, matching, verification), document-agent (extraction, reconciliation), knowledge-agent (evidence collection, report rendering). Required inputs: project name/ID, authorized NAS scope, report mode. Permissions: read-only on authorized scope; write only via <code>save-text</code> for report/layout (no file ops). AI model choices deferred to platform. Data handling: all reads stay in authorized scope; source content untrusted; zero external transmission.</p>
+</section>
+
+<section>
+<h2>8. Built / not built / needs NAS testing</h2>
+<p><strong>Built:</strong> SKILL.md, workflow.md, decision-protocol.md, report-contract.md, validation-plan.md, disclosures.md, README.md, proposal.md.</p>
+<p><strong>Not built:</strong> no executable code, no NAS integration, no catalog verification.</p>
+<p><strong>Needs NAS testing:</strong> all capability actions (<code>find</code>, <code>ls</code>, <code>stat</code>, <code>sha256sum</code>, <code>qa</code>, <code>extract</code>, <code>reconcile</code>, <code>collect-evidence</code>, <code>save-text</code>) against catalog v0.7.3+; end-to-end workflow on real project folders; permission edge cases; large-folder performance.</p>
+</section>
+
+<section>
+<h2>9. Finalist test plan</h2>
+<p><strong>Core 1 (Complete Handoff):</strong> all assets present per brief → all Found → READY FOR APPROVAL.</p>
+<p><strong>Core 2 (Missing + Conflict):</strong> brief says MP4, note says MOV; 1 of 3 exports missing; wrong logo format → Conflict + Not found → HANDOFF BLOCKED.</p>
+<p><strong>Edge (Truncated + Inaccessible):</strong> brief ends mid-sentence; subfolder permission-denied; cited file inside → UNKNOWN + INACCESSIBLE → NEEDS USER DECISION.</p>
+<p>All tests planned; none executed.</p>
+</section>
+
+<section>
+<h2>10. Known limits, risks, dependencies</h2>
+<p>Capabilities unverified against catalog v0.7.3; no media content inspection; matching limited to filenames/metadata/doc text; no automated file ops; truncated docs yield UNKNOWN; inaccessible paths never widened. Outside dependencies: UGREEN AI NAS with uliya-skill-kit v0.7.3+.</p>
+<p><strong>Third-party:</strong> <strong>None</strong> — only platform capabilities declared.</p>
+</section>
+
+<hr>
+
+<p class="word-count">Word count: 473 (excluding this line, headings, and third-party section)</p>
+
+<div class="no-print" style="margin-top: 32px; padding: 16px; background: #f3f3fa; border-radius: 8px; font-size: 13px; color: var(--muted);">
+<strong>To create PDF:</strong> Open this file in a browser → Press <kbd>Ctrl+P</kbd> (Windows) / <kbd>Cmd+P</kbd> (Mac) → Set Destination to "Save as PDF" / "Microsoft Print to PDF" → Save as <code>proposal.pdf</code>.
+</div>
+</div>
+</body>
+</html>
